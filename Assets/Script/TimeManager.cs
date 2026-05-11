@@ -1,51 +1,62 @@
 using UnityEngine;
-using TMPro; 
+using TMPro;
 
 public class TimeManager : MonoBehaviour
 {
-    [Header("UI Ayarları")]
-    public TextMeshProUGUI clockText; 
-
     [Header("Zaman Ayarları")]
-    private float timer = 0f;
-    private int day = 1;      
-    private int hour = 18;    
-    private int minute = 0;   
+    public float zamanHizi = 60f;
+    public float baslangicSaati = 18.8f;
+
+    private float suAnkiZaman;
+    private int suAnkiGun = 1;
+
+    [Header("Arayüz (UI) Bağlantısı")]
+    public TextMeshProUGUI zamanText;
+
+    [Header("Gökyüzü ve Işık")]
+    public Light gunesIsigi;
+
+    void Start()
+    {
+        suAnkiZaman = baslangicSaati * 60f;
+    }
 
     void Update()
     {
-        timer += Time.deltaTime;
+        suAnkiZaman += Time.deltaTime * zamanHizi;
 
-        if (timer >= 0.5f)
+        if (suAnkiZaman >= 24f * 60f)
         {
-            minute++;
-            timer = 0f;
+            suAnkiZaman = 0f;
+            suAnkiGun++;
+        }
 
-            if (minute >= 60)
-            {
-                minute = 0;
-                hour++;
+        ArayuzuGuncelle();
+        GunesiDondur();
+    }
 
-                if (hour >= 24)
-                {
-                    hour = 0;
-                    day++;
-                }
-            }
+    void ArayuzuGuncelle()
+    {
+        if (zamanText != null)
+        {
+            int saat = Mathf.FloorToInt(suAnkiZaman / 60f);
+            int gercekDakika = Mathf.FloorToInt(suAnkiZaman % 60f);
+            int gosterilenDakika = (gercekDakika / 30) * 30;
 
-            UpdateClockUI();
+            string amPm = saat >= 12 ? "PM" : "AM";
+            int gosterilenSaat = saat % 12;
+            if (gosterilenSaat == 0) gosterilenSaat = 12;
+            zamanText.text = string.Format("{0}      {1:00}.{2:00} {3}", suAnkiGun, gosterilenSaat, gosterilenDakika, amPm);
         }
     }
 
-    void UpdateClockUI()
+    void GunesiDondur()
     {
-        int displayHour = hour % 12;
-        if (displayHour == 0)
+        if (gunesIsigi != null)
         {
-            displayHour = 12;
+            float zamanYuzdesi = suAnkiZaman / (24f * 60f);
+            float gunesAcisi = (zamanYuzdesi * 360f) - 90f;
+            gunesIsigi.transform.localRotation = Quaternion.Euler(gunesAcisi, 170f, 0f);
         }
-        string amPm = hour >= 12 ? "P.M." : "A.M.";
-        string timeString = string.Format("{0:00}:{1:00} {2}", displayHour, minute, amPm);
-        clockText.text = day + "      " + timeString; // 
     }
 }

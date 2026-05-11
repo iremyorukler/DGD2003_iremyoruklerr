@@ -2,17 +2,24 @@ using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    public float interactionDistance = 10f;
+    [Header("Etkileşim Ayarları")]
+    public float interactionDistance = 10f; 
+    public float interactionRadius = 0.5f;  
+
+    [Header("Arayüz")]
     public GameObject interactUI;
 
-    void Start() { if (interactUI != null) interactUI.SetActive(false); }
+    void Start()
+    {
+        if (interactUI != null) interactUI.SetActive(false);
+    }
 
     void Update()
     {
         Ray ray = Camera.main.ScreenPointToRay(new Vector3(Screen.width / 2, Screen.height / 2));
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, interactionDistance))
+        if (Physics.SphereCast(ray.origin, interactionRadius, ray.direction, out hit, interactionDistance))
         {
             EtkilesimObjesi etkilesilen = hit.collider.GetComponent<EtkilesimObjesi>();
 
@@ -26,8 +33,14 @@ public class PlayerInteraction : MonoBehaviour
                     if (interactUI != null) interactUI.SetActive(false);
                 }
             }
-            else { if (interactUI != null) interactUI.SetActive(false); }
+            else
+            {
+                if (interactUI != null) interactUI.SetActive(false);
+            }
         }
-        else { if (interactUI != null) interactUI.SetActive(false); }
+        else
+        {
+            if (interactUI != null) interactUI.SetActive(false);
+        }
     }
 }

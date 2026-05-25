@@ -4,11 +4,13 @@ using TMPro;
 public class TimeManager : MonoBehaviour
 {
     [Header("Zaman Ayarları")]
-    public float zamanHizi = 60f;
-    public float baslangicSaati = 18.8f;
+
+    public float zamanHizi = 4.8f;
+    public float baslangicSaati = 18f; 
 
     private float suAnkiZaman;
     private int suAnkiGun = 1;
+    private bool oyunBitti = false;
 
     [Header("Arayüz (UI) Bağlantısı")]
     public TextMeshProUGUI zamanText;
@@ -23,12 +25,19 @@ public class TimeManager : MonoBehaviour
 
     void Update()
     {
+
+        if (oyunBitti) return;
+
         suAnkiZaman += Time.deltaTime * zamanHizi;
 
         if (suAnkiZaman >= 24f * 60f)
         {
             suAnkiZaman = 0f;
             suAnkiGun++;
+        }
+        if (suAnkiGun >= 3 && suAnkiZaman >= 18f * 60f)
+        {
+            OyunBitti();
         }
 
         ArayuzuGuncelle();
@@ -41,12 +50,19 @@ public class TimeManager : MonoBehaviour
         {
             int saat = Mathf.FloorToInt(suAnkiZaman / 60f);
             int gercekDakika = Mathf.FloorToInt(suAnkiZaman % 60f);
-            int gosterilenDakika = (gercekDakika / 30) * 30;
+            int gosterilenDakika = (gercekDakika / 10) * 10;
 
             string amPm = saat >= 12 ? "PM" : "AM";
             int gosterilenSaat = saat % 12;
             if (gosterilenSaat == 0) gosterilenSaat = 12;
-            zamanText.text = string.Format("{0}      {1:00}.{2:00} {3}", suAnkiGun, gosterilenSaat, gosterilenDakika, amPm);
+            if (oyunBitti)
+            {
+                zamanText.text = "3      06.00 PM - OYUN BİTTİ!";
+            }
+            else
+            {
+                zamanText.text = string.Format("{0}      {1:00}.{2:00} {3}", suAnkiGun, gosterilenSaat, gosterilenDakika, amPm);
+            }
         }
     }
 
@@ -58,5 +74,13 @@ public class TimeManager : MonoBehaviour
             float gunesAcisi = (zamanYuzdesi * 360f) - 90f;
             gunesIsigi.transform.localRotation = Quaternion.Euler(gunesAcisi, 170f, 0f);
         }
+    }
+
+    void OyunBitti()
+    {
+        oyunBitti = true;
+        Time.timeScale = 0f; 
+        Debug.Log("Süre doldu! 3. Gün saat 6.00 PM oldu ve oyun bitti.");
+
     }
 }

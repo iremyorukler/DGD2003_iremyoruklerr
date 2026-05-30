@@ -21,5 +21,6 @@ EditorBuildSettings:
     path: Assets/Scenes/VFX.unity
     guid: 059a11412d63a6941a1b4c7ca7109080
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 3b810cc74f9391749af1f7c7be9e0bed, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

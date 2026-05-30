@@ -1,24 +1,28 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class TaskSistemi : MonoBehaviour
 {
     public static TaskSistemi Instance;
 
-    [Header("UI Panelleri")]
+    [Header("UI Panels")]
     public GameObject taskPaneli;
 
-    [Header("Görev Yazıları")]
+    [Header("Task Texts")]
     public TextMeshProUGUI taskText1;
     public TextMeshProUGUI taskText2;
 
+    [Header("Audio Settings")]
+    public AudioClip taskCompleteSound;
+
     private PlayerEnergy playerEnergy;
     private string[] gorevListesi = {
-        "Find a Token",
-        "Place a Token",
-        "Talk to NPC",
-        "Get Coffee",
-        "Sleep"
+        "Find a Token",  
+        "Place a Token", 
+        "Talk to NPC",   
+        "Get Coffee",    
+        "Sleep"          
     };
 
     private int aktifGorev1 = -1;
@@ -82,41 +86,44 @@ public class TaskSistemi : MonoBehaviour
 
     public void FizikselGorevYapildi(int yapilanGorevID)
     {
-        Debug.Log("--- TASK KONTROL BAŞLADI ---");
-        Debug.Log("Gelen Eylem ID: " + yapilanGorevID);
-        Debug.Log("Tahtadaki Aktif Görevler -> Task1 ID: " + aktifGorev1 + " | Task2 ID: " + aktifGorev2);
-
-        bool gorevVarmis = false;
 
         if (aktifGorev1 == yapilanGorevID)
         {
-            Debug.Log("SONUÇ: Eşleşme bulundu! 1. satırdaki görev tamamlandı.");
-            YeniGorevAta(1);
-            gorevVarmis = true;
-        }
-        else if (aktifGorev2 == yapilanGorevID)
-        {
-            Debug.Log("SONUÇ: Eşleşme bulundu! 2. satırdaki görev tamamlandı.");
-            YeniGorevAta(2);
-            gorevVarmis = true;
-        }
-        else
-        {
-            Debug.Log("SONUÇ: Yapılan eylem şu anki görev listesinde (tahtada) aktif değil! İşlem iptal.");
+            aktifGorev1 = -1; 
+            StartCoroutine(GorevTamamlamaEfekti(1, yapilanGorevID));
         }
 
-        if (gorevVarmis)
+        if (aktifGorev2 == yapilanGorevID)
         {
-            if (playerEnergy != null)
-            {
-                playerEnergy.ParaKazan(3);
-                Debug.Log("ÖDÜL: Görev başarıyla silindi ve 3 TL hesaba yattı!");
-            }
-            else
-            {
-                Debug.LogError("HATA: PlayerEnergy kodu bulunamadı! Para verilemiyor.");
-            }
+            aktifGorev2 = -1; 
+            StartCoroutine(GorevTamamlamaEfekti(2, yapilanGorevID));
         }
-        Debug.Log("-----------------------------");
+    }
+
+    private IEnumerator GorevTamamlamaEfekti(int kacinciSira, int bitenGorevID)
+    {
+        if (playerEnergy != null)
+        {
+            playerEnergy.ParaKazan(3);
+        }
+
+        if (taskCompleteSound != null)
+        {
+            AudioSource.PlayClipAtPoint(taskCompleteSound, transform.position);
+        }
+
+        string bitenGorevIsmi = gorevListesi[bitenGorevID];
+
+        if (kacinciSira == 1 && taskText1 != null)
+        {
+            taskText1.text = "<s>" + bitenGorevIsmi + "</s> <color=green>DONE!</color>";
+        }
+        else if (kacinciSira == 2 && taskText2 != null)
+        {
+            taskText2.text = "<s>" + bitenGorevIsmi + "</s> <color=green>DONE!</color>";
+        }
+
+        yield return new WaitForSecondsRealtime(1.5f);
+        YeniGorevAta(kacinciSira);
     }
 }

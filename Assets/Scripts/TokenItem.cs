@@ -4,7 +4,10 @@ public class TokenItem : MonoBehaviour
 {
     [Header("Eşya Bilgileri")]
     public string itemName = "Token";
-    public Sprite itemIcon; 
+    public Sprite itemIcon;
+
+    [Header("Ses Ayarları")]
+    public AudioClip pulAlmaSesi;
 
     public void PuluTopla()
     {
@@ -13,7 +16,13 @@ public class TokenItem : MonoBehaviour
         if (inventory != null)
         {
             inventory.AddItem(itemName, itemIcon);
-            Destroy(gameObject);
+
+            if (pulAlmaSesi != null)
+            {
+                AudioSource.PlayClipAtPoint(pulAlmaSesi, transform.position);
+            }
+
+            Destroy(gameObject); 
         }
         else
         {

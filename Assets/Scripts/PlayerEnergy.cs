@@ -18,46 +18,64 @@ public class PlayerEnergy : MonoBehaviour
 
     void Start()
     {
+        // GÜVENLİK DUVARI: Eğer Inspector panelinde maxEnerji 0 veya eksi girildiyse kodu koru
+        if (maxEnerji <= 0)
+        {
+            Debug.LogWarning("[ENERJİ UYARISI]: Inspector'da Max Enerji 0 veya hatalı girilmiş! Kod bunu otomatik olarak 100'e eşitledi.");
+            maxEnerji = 100f;
+        }
+
+        // Oyun başlarken enerjiyi mutlaka tam kapasiteye eşitle
+        currentEnergy = maxEnerji;
+
         ArayuzuGuncelle();
+        Debug.Log($"[Enerji Sistemi Başlatıldı]: Oyun {currentEnergy} enerji ile başladı.");
     }
 
     void Update()
     {
-        // Eğer enerjimiz 0'dan büyükse düşmeye devam etsin
         if (currentEnergy > 0)
         {
-            // Karakter hareket ediyorsa (W, A, S, D veya ok tuşları)
+            // Oyuncu hareket tuşlarına basıyorsa (W,A,S,D veya Yön Tuşları)
             if (Input.GetAxis("Horizontal") != 0 || Input.GetAxis("Vertical") != 0)
             {
-                // Shift'e basılıysa (Koşma - 5 oyun saatinde / 62.5 gerçek saniyede biter)
+                float harcanacakMiktar = 0f;
+
                 if (Input.GetKey(KeyCode.LeftShift))
                 {
-                    currentEnergy -= 1.6f * Time.deltaTime;
+                    // Koşma: Saniyede sadece 0.5 enerji gider (10 dakikalık oyun için ideal)
+                    harcanacakMiktar = 0.5f * Time.deltaTime;
                 }
-                // Sadece yürüyorsa (Normal - 8 oyun saatinde / 100 gerçek saniyede biter)
                 else
                 {
-                    currentEnergy -= 1.0f * Time.deltaTime;
+                    // Yürüme: Saniyede sadece 0.3 enerji gider (10 dakikalık oyun için ideal)
+                    harcanacakMiktar = 0.3f * Time.deltaTime;
                 }
+
+                currentEnergy -= harcanacakMiktar;
+
+                // DENETLEME LOGU: Sol alttaki Konsoldan enerjinin tam olarak kaçar kaçar düştüğünü anlık gör
+                Debug.Log($"[Enerji Azalıyor] Durum: {currentEnergy:F2} / {maxEnerji}");
             }
         }
         else
         {
-            currentEnergy = 0; // Enerji 0'ın altına düşmesin
+            currentEnergy = 0;
         }
 
-        // Her an arayüzdeki görselleri kontrol edip günceller
         ArayuzuGuncelle();
     }
 
     public void ArayuzuGuncelle()
     {
-        if (enerjiGorselUnitesi != null && enerjiSpriteListesi.Length >= 5)
+        // UI elemanlarının ve resim listesinin tam yüklendiğinden emin ol
+        if (enerjiGorselUnitesi != null && enerjiSpriteListesi != null && enerjiSpriteListesi.Length >= 5)
         {
-            float enerjiYuzdesi = currentEnergy / maxEnerji;
+            // Güvenli yüzde hesabı (Sıfıra bölünme çökmesini engeller)
+            float enerjiYuzdesi = maxEnerji > 0 ? (currentEnergy / maxEnerji) : 0f;
 
             if (enerjiYuzdesi > 0.8f)
-                enerjiGorselUnitesi.sprite = enerjiSpriteListesi[0];
+                enerjiGorselUnitesi.sprite = enerjiSpriteListesi[0]; // Tam Dolu Görseli
             else if (enerjiYuzdesi > 0.6f)
                 enerjiGorselUnitesi.sprite = enerjiSpriteListesi[1];
             else if (enerjiYuzdesi > 0.4f)
@@ -65,11 +83,11 @@ public class PlayerEnergy : MonoBehaviour
             else if (enerjiYuzdesi > 0.2f)
                 enerjiGorselUnitesi.sprite = enerjiSpriteListesi[3];
             else
-                enerjiGorselUnitesi.sprite = enerjiSpriteListesi[4];
+                enerjiGorselUnitesi.sprite = enerjiSpriteListesi[4]; // Bomboş Görseli
         }
 
         if (paraText != null)
-            paraText.text = para.ToString() + " ₺";
+            paraText.text = para.ToString() + "tl";
     }
 
     public bool UseEnergy(float miktar)
